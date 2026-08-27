@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Prediction Game</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #1a1a2e; color: white; margin: 0; padding: 20px; }
+        .card { background: #16213e; padding: 20px; border-radius: 10px; max-width: 400px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .balance { font-size: 24px; color: #4ecc71; margin-bottom: 10px; }
+        .timer { font-size: 30px; font-weight: bold; color: #e74c3c; margin: 15px 0; }
+        .btn-container { display: flex; justify-content: space-around; margin-top: 20px; }
+        .btn { padding: 12px 24px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; color: white; }
+        .green { background-color: #2ecc71; }
+        .violet { background-color: #9b59b6; }
+        .red { background-color: #e74c3c; }
+        .history { margin-top: 20px; text-align: left; }
+        .result-box { display: inline-block; width: 25px; height: 25px; border-radius: 50%; margin: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Color Prediction</h2>
+    <div class="balance">Wallet: ₹<span id="wallet">1000</span></div>
+    <div>Period ID: <b id="period">2026082701</b></div>
+    <div class="timer">Time Left: <span id="time">30</span>s</div>
+
+    <p>Select your color (Bet: ₹100):</p>
+    <div class="btn-container">
+        <button class="btn green" onclick="placeBet('Green')">Green</button>
+        <button class="btn violet" onclick="placeBet('Violet')">Violet</button>
+        <button class="btn red" onclick="placeBet('Red')">Red</button>
+    </div>
+
+    <h3 id="status" style="margin-top: 20px; color: #f1c40f;"></h3>
+
+    <div class="history">
+        <h4>Recent Results:</h4>
+        <div id="history-box"></div>
+    </div>
+</div>
+
+<script>
+    let wallet = 1000;
+    let selectedColor = "";
+    let timeLeft = 30;
+    let periodId = 1001;
+
+    // Timer Logic
+    setInterval(() => {
+        timeLeft--;
+        document.getElementById('time').innerText = timeLeft;
+
+        if (timeLeft === 0) {
+            declareResult();
+            timeLeft = 30;
+            periodId++;
+            document.getElementById('period').innerText = "20260827" + periodId;
+        }
+    }, 1000);
+
+    function placeBet(color) {
+        if (timeLeft <= 5) {
+            alert("Betting locked for this round!");
+            return;
+        }
+        if (wallet < 100) {
+            alert("Insufficient balance!");
+            return;
+        }
+        selectedColor = color;
+        document.getElementById('status').innerText = "Bet placed on " + color + " (₹100)";
+    }
+
+    function declareResult() {
+        const colors = ['Green', 'Red', 'Violet'];
+        const winningColor = colors[Math.floor(Math.random() * colors.length)];
+        
+        let resultText = "Winning Color: " + winningColor;
+        
+        if (selectedColor !== "") {
+            if (selectedColor === winningColor) {
+                wallet += 200;
+                resultText += " | You Won ₹200!";
+            } else {
+                wallet -= 100;
+                resultText += " | You Lost!";
+            }
+        }
+
+        document.getElementById('wallet').innerText = wallet;
+        document.getElementById('status').innerText = resultText;
+        
+        let box = document.createElement('span');
+        box.className = 'result-box ' + winningColor.toLowerCase();
+        document.getElementById('history-box').appendChild(box);
+
+        selectedColor = "";
+    }
+</script>
+
+</body>
+</html>
